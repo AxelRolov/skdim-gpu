@@ -1,0 +1,234 @@
+{
+  "accuracy_results": [
+    {
+      "scenario": "2D Ball",
+      "manifold_type": "ball",
+      "n_samples": 1000,
+      "true_dimension": 2,
+      "estimated_dimension": 1.9707065683760245,
+      "absolute_error": 0.029293431623975463,
+      "relative_error": 0.014646715811987732,
+      "duration": 5.003406047821045,
+      "success": true
+    },
+    {
+      "scenario": "3D Ball",
+      "manifold_type": "ball",
+      "n_samples": 1000,
+      "true_dimension": 3,
+      "estimated_dimension": 2.994884552056658,
+      "absolute_error": 0.005115447943341955,
+      "relative_error": 0.0017051493144473184,
+      "duration": 0.4510178565979004,
+      "success": true
+    },
+    {
+      "scenario": "5D Ball",
+      "manifold_type": "ball",
+      "n_samples": 1000,
+      "true_dimension": 5,
+      "estimated_dimension": 5.030300264756993,
+      "absolute_error": 0.030300264756992767,
+      "relative_error": 0.0060600529513985535,
+      "duration": 0.4563138484954834,
+      "success": true
+    },
+    {
+      "scenario": "8D Ball",
+      "manifold_type": "ball",
+      "n_samples": 1000,
+      "true_dimension": 8,
+      "estimated_dimension": 8.134913648305778,
+      "absolute_error": 0.134913648305778,
+      "relative_error": 0.01686420603822225,
+      "duration": 0.575531005859375,
+      "success": true
+    },
+    {
+      "scenario": "3D Sphere",
+      "manifold_type": "sphere",
+      "n_samples": 1000,
+      "true_dimension": 3,
+      "estimated_dimension": 4.008308020958381,
+      "absolute_error": 1.0083080209583812,
+      "relative_error": 0.3361026736527937,
+      "duration": 0.6481606960296631,
+      "success": true
+    },
+    {
+      "scenario": "5D Sphere",
+      "manifold_type": "sphere",
+      "n_samples": 1000,
+      "true_dimension": 5,
+      "estimated_dimension": 6.028428049308376,
+      "absolute_error": 1.028428049308376,
+      "relative_error": 0.2056856098616752,
+      "duration": 0.5702166557312012,
+      "success": true
+    },
+    {
+      "scenario": "Swiss Roll",
+      "manifold_type": "swiss_roll",
+      "n_samples": 1000,
+      "true_dimension": 2,
+      "estimated_dimension": 2.9025560188614774,
+      "absolute_error": 0.9025560188614774,
+      "relative_error": 0.4512780094307387,
+      "duration": 0.5795867443084717,
+      "success": true
+    },
+    {
+      "scenario": "3D Ball + Noise",
+      "manifold_type": "ball",
+      "n_samples": 1000,
+      "true_dimension": 3,
+      "estimated_dimension": 2.9950325171539904,
+      "absolute_error": 0.004967482846009563,
+      "relative_error": 0.001655827615336521,
+      "duration": 0.42702698707580566,
+      "success": true
+    },
+    {
+      "scenario": "5D Ball + Noise",
+      "manifold_type": "ball",
+      "n_samples": 1000,
+      "true_dimension": 5,
+      "estimated_dimension": 5.027946368571437,
+      "absolute_error": 0.027946368571437397,
+      "relative_error": 0.0055892737142874795,
+      "duration": 0.5949995517730713,
+      "success": true
+    }
+  ],
+  "comparison_results": [
+    {
+      "estimator": "TwoNN",
+      "estimated_dim": 4.841498735975903,
+      "error": 0.15850126402409703,
+      "duration": 0.38548970222473145,
+      "success": true
+    },
+    {
+      "estimator": "DANCo",
+      "estimated_dim": 4.785268856723045,
+      "error": 0.2147311432769552,
+      "duration": 6.714382171630859,
+      "success": true
+    },
+    {
+      "estimator": "MLE",
+      "estimated_dim": 4.57448494894727,
+      "error": 0.4255150510527299,
+      "duration": 0.4402627944946289,
+      "success": true
+    },
+    {
+      "estimator": "MiND_ML",
+      "estimated_dim": 4.663892132778917,
+      "error": 0.33610786722108266,
+      "duration": 0.42975544929504395,
+      "success": true
+    },
+    {
+      "estimator": "FisherS",
+      "estimated_dim": 5.012066095219712,
+      "error": 0.012066095219712025,
+      "duration": 0.8876473903656006,
+      "success": true
+    }
+  ],
+  "parameter_results": [
+    {
+      "config_id": 1,
+      "conditional_number": 10,
+      "project_on_sphere": true,
+      "estimated_dim": 4.00581939975096,
+      "error": 0.00581939975096013,
+      "duration": 0.6323518753051758,
+      "success": true
+    },
+    {
+      "config_id": 2,
+      "conditional_number": 5,
+      "project_on_sphere": true,
+      "estimated_dim": 4.00581939975096,
+      "error": 0.00581939975096013,
+      "duration": 0.5669598579406738,
+      "success": true
+    },
+    {
+      "config_id": 3,
+      "conditional_number": 20,
+      "project_on_sphere": true,
+      "estimated_dim": 4.00581939975096,
+      "error": 0.00581939975096013,
+      "duration": 0.6255056858062744,
+      "success": true
+    },
+    {
+      "config_id": 4,
+      "conditional_number": 10,
+      "project_on_sphere": false,
+      "estimated_dim": 3.1593919739900365,
+      "error": 0.8406080260099635,
+      "duration": 0.6452665328979492,
+      "success": true
+    },
+    {
+      "config_id": 5,
+      "conditional_number": 15,
+      "project_on_sphere": true,
+      "estimated_dim": 4.00581939975096,
+      "error": 0.00581939975096013,
+      "duration": 0.5897912979125977,
+      "success": true
+    }
+  ],
+  "scalability_results": [
+    {
+      "n_samples": 500,
+      "intrinsic_dim": 3,
+      "ambient_dim": 6,
+      "estimated_dim": 2.995994809655327,
+      "error": 0.004005190344673171,
+      "duration": 0.4510188102722168,
+      "memory_mb": 0.008192,
+      "success": true
+    },
+    {
+      "n_samples": 1000,
+      "intrinsic_dim": 5,
+      "ambient_dim": 10,
+      "estimated_dim": 5.030300264756993,
+      "error": 0.030300264756992767,
+      "duration": 0.6060812473297119,
+      "memory_mb": 0.106496,
+      "success": true
+    },
+    {
+      "n_samples": 2000,
+      "intrinsic_dim": 5,
+      "ambient_dim": 10,
+      "estimated_dim": 5.012066095219712,
+      "error": 0.012066095219712025,
+      "duration": 0.8398418426513672,
+      "memory_mb": -53.825536,
+      "success": true
+    },
+    {
+      "n_samples": 5000,
+      "intrinsic_dim": 5,
+      "ambient_dim": 10,
+      "estimated_dim": 4.99733558251396,
+      "error": 0.0026644174860397385,
+      "duration": 3.436328411102295,
+      "memory_mb": 2.187264,
+      "success": true
+    }
+  ],
+  "summary": {
+    "total_tests": 23,
+    "successful_tests": 23,
+    "success_rate": 1.0
+  }
+}

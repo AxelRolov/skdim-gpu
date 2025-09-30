@@ -1,0 +1,59 @@
+[project]
+name = "skdim-gpu"
+version = "0.1.0"
+description = "GPU-accelerated scikit-dimension wrapper for fast intrinsic dimension estimation"
+authors = [
+    {name = "Alexey Orlov", email = "data2scale@gmail.com"},
+]
+dependencies = [
+    "scikit-dimension>=0.3.4",
+    "numpy>=2.3.3",
+    "scipy>=1.16.2",
+    "scikit-learn>=1.7.2",
+    "pandas>=2.3.2",
+    "tqdm>=4.67.1",
+    "psutil>=7.1.0",
+    "matplotlib>=3.10.6",
+    "skdim-gpu[gpu,torch]",
+    "cupy-cuda12x>=13.6.0",
+]
+requires-python = ">=3.11"
+readme = "README.md"
+license = {text = "MIT"}
+
+[project.optional-dependencies]
+gpu = [
+    "cupy-cuda12x>=12.0.0",
+    "cuml-cu12>=23.0.0",
+    "cugraph-cu12>=23.0.0",
+    "faiss-gpu>=1.7.4",
+]
+torch = [
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+]
+benchmarks = [
+    "matplotlib>=3.5.0",
+    "seaborn>=0.11.0",
+    "memory-profiler>=0.60.0",
+    "psutil>=5.8.0",
+]
+dev = [
+    "pytest>=8.4.2",
+    "pytest-cov>=7.0.0",
+    "black>=22.0.0",
+    "isort>=5.10.0",
+    "flake8>=4.0.0",
+    "mypy>=0.950",
+]
+all = [
+    "skdim-gpu[gpu,torch,benchmarks,dev]",
+]
+
+[build-system]
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"
+
+
+[tool.pdm]
+distribution = true
