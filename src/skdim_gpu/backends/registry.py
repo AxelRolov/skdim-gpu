@@ -11,20 +11,18 @@ import os
 from .base import BaseBackend
 from .numpy_backend import NumpyBackend
 from .cupy_backend import CupyBackend
-from .faiss_backend import FaissBackend
 from .torch_backend import TorchBackend
 from ..utils.logging import get_logger
 
 logger = get_logger(__name__)
 
 DeviceType = Literal["auto", "cpu", "cuda"]
-BackendType = Literal["auto", "numpy", "cupy", "faiss", "torch"]
+BackendType = Literal["auto", "numpy", "cupy", "torch"]
 
 # Global backend registry
 _BACKEND_REGISTRY: Dict[str, Type[BaseBackend]] = {
     "numpy": NumpyBackend,
     "cupy": CupyBackend,
-    "faiss": FaissBackend,
     "torch": TorchBackend,
 }
 

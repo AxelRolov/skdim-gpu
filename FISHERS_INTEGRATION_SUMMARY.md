@@ -114,7 +114,7 @@ FisherS integration includes full GPU acceleration support:
 - ✅ **Preprocessing acceleration**: GPU-accelerated k-NN computation
 - ✅ **Fallback mechanisms**: Seamless CPU fallback when needed
 
-**Expected GPU speedups**: 5-15x faster with CuPy/cuML acceleration
+**Expected GPU speedups**: 5-15x faster with CuPy/cuML/PyTorch acceleration
 
 ## 📈 **Benchmark Integration Status**
 
