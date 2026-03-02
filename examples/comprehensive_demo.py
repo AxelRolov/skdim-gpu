@@ -133,8 +133,8 @@ def demonstrate_core_features():
     if len(backends) == 1:
         print("  💡 Only CPU backend available")
         print("     Install GPU dependencies for acceleration:")
-        print("     → pdm add 'skdim-gpu[gpu]'  # CuPy, cuML, FAISS-GPU")
-        print("     → pdm add 'skdim-gpu[torch]'  # PyTorch")
+        print("     → uv add 'skdim-gpu[gpu]'  # CuPy, cuML, FAISS-GPU")
+        print("     → uv add 'skdim-gpu[torch]'  # PyTorch")
     else:
         print(f"  🚀 Multiple backends available: {backends}")
         print("     Automatic backend selection optimizes performance")
@@ -440,11 +440,11 @@ def gpu_readiness_check():
     if missing_gpu_libs:
         print("🚀 To enable GPU acceleration, install:")
         if "CuPy" in missing_gpu_libs or "cuML" in missing_gpu_libs:
-            print("   pdm add 'skdim-gpu[gpu]'     # CuPy + cuML + cuGraph")
+            print("   uv add 'skdim-gpu[gpu]'     # CuPy + cuML + cuGraph")
         if "PyTorch" in missing_gpu_libs:
-            print("   pdm add 'skdim-gpu[torch]'   # PyTorch support")
+            print("   uv add 'skdim-gpu[torch]'   # PyTorch support")
         if "FAISS-GPU" in missing_gpu_libs:
-            print("   pdm add faiss-gpu            # Fast k-NN search")
+            print("   uv add faiss-gpu            # Fast k-NN search")
     else:
         print("🎉 All GPU libraries installed!")
     

@@ -74,13 +74,13 @@ results = run_accuracy_benchmark()
 ### 3. Dedicated FisherS Benchmark
 ```python
 # Run comprehensive FisherS-specific benchmarks
-pdm run python examples/fishers_benchmark.py
+uv run python examples/fishers_benchmark.py
 ```
 
 ### 4. Comprehensive Demo Integration
 ```python
 # FisherS included in main demonstration
-pdm run python examples/comprehensive_demo.py
+uv run python examples/comprehensive_demo.py
 ```
 
 ## 📊 **Key Strengths of FisherS**
@@ -159,7 +159,7 @@ print(f"Estimated dimension: {estimator.dimension_:.2f}")
 ### Comprehensive Benchmark
 ```bash
 # Run FisherS-specific comprehensive benchmark
-pdm run python examples/fishers_benchmark.py
+uv run python examples/fishers_benchmark.py
 
 # Results: 100% success rate, 11.6% mean error, #1 accuracy ranking
 ```

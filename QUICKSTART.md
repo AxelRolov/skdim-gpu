@@ -6,15 +6,15 @@
 ```bash
 git clone https://github.com/AxelRolov/skdim-gpu
 cd skdim-gpu
-pdm install
+uv sync
 ```
 
 ### 2. GPU Acceleration (when CUDA available)
 ```bash
 # Install GPU dependencies
-pdm add "skdim-gpu[gpu]"     # CuPy + cuML + cuGraph  
-pdm add "skdim-gpu[torch]"   # PyTorch support
-pdm add faiss-gpu            # Ultra-fast k-NN search
+uv add "skdim-gpu[gpu]"     # CuPy + cuML + cuGraph
+uv add "skdim-gpu[torch]"   # PyTorch support
+uv add faiss-gpu            # Ultra-fast k-NN search
 ```
 
 ## Basic Usage
@@ -75,16 +75,16 @@ print(f"Local dimensions: {local_dims.mean():.2f} ± {local_dims.std():.2f}")
 
 ```bash
 # Run functionality demo
-pdm run python examples/comprehensive_demo.py
+uv run python examples/comprehensive_demo.py
 
-# Run performance benchmarks  
-pdm run python examples/performance_comparison.py
+# Run performance benchmarks
+uv run python examples/performance_comparison.py
 
 # Run accuracy validation
-pdm run python examples/accuracy_validation.py
+uv run python examples/accuracy_validation.py
 
 # Run unit tests
-pdm run pytest tests/ -v
+uv run pytest tests/ -v
 ```
 
 ## Expected Performance
@@ -117,9 +117,9 @@ print("Backend details:", get_backend_info())
 ## Troubleshooting
 
 ### "No GPU backends available"
-1. Install GPU dependencies: `pdm add "skdim-gpu[gpu]"`
+1. Install GPU dependencies: `uv add "skdim-gpu[gpu]"`
 2. Verify CUDA: `nvidia-smi`
-3. Test CuPy: `pdm run python -c "import cupy; cupy.cuda.runtime.getDeviceCount()"`
+3. Test CuPy: `uv run python -c "import cupy; cupy.cuda.runtime.getDeviceCount()"`
 
 ### "Memory errors on large datasets"  
 - Automatic batching should handle this

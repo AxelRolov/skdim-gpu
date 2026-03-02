@@ -88,9 +88,9 @@ Install GPU dependencies to achieve target speedups:
 
 ```bash
 # Full GPU acceleration
-pdm add "skdim-gpu[gpu]"     # CuPy + cuML + cuGraph
-pdm add "skdim-gpu[torch]"   # PyTorch support  
-pdm add faiss-gpu            # Ultra-fast k-NN
+uv add "skdim-gpu[gpu]"     # CuPy + cuML + cuGraph
+uv add "skdim-gpu[torch]"   # PyTorch support  
+uv add faiss-gpu            # Ultra-fast k-NN
 
 # Expected speedups with GPU:
 # • 50k×64: 5-10x faster
@@ -139,16 +139,16 @@ print(results.groupby('backend')['duration'].mean())
 ### Run Tests
 ```bash
 # Unit tests
-pdm run pytest tests/ -v
+uv run pytest tests/ -v
 
 # Functionality demonstration  
-pdm run python examples/comprehensive_demo.py
+uv run python examples/comprehensive_demo.py
 
 # Performance comparison
-pdm run python examples/performance_comparison.py
+uv run python examples/performance_comparison.py
 
 # Accuracy validation
-pdm run python examples/accuracy_validation.py
+uv run python examples/accuracy_validation.py
 ```
 
 ### Test Results
@@ -173,17 +173,17 @@ The infrastructure is complete and ready. To activate GPU acceleration:
 
 1. **Install GPU dependencies**:
    ```bash
-   pdm add "skdim-gpu[gpu,torch]"
+   uv add "skdim-gpu[gpu,torch]"
    ```
 
 2. **Verify CUDA setup**:
    ```bash
-   pdm run python -c "import cupy; print('CUDA devices:', cupy.cuda.runtime.getDeviceCount())"
+   uv run python -c "import cupy; print('CUDA devices:', cupy.cuda.runtime.getDeviceCount())"
    ```
 
 3. **Run performance benchmarks**:
    ```bash
-   pdm run python examples/performance_comparison.py
+   uv run python examples/performance_comparison.py
    ```
 
 The codebase will automatically leverage GPU acceleration when available, providing the target 5-20x speedups on the specified dataset sizes.
