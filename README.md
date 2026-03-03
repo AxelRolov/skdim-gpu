@@ -15,19 +15,19 @@ GPU-accelerated wrapper for [scikit-dimension](https://github.com/scikit-learn-c
 
 ### Basic Installation
 ```bash
-pdm add skdim-gpu
+uv add skdim-gpu
 ```
 
 ### With GPU Support
 ```bash
-pdm add "skdim-gpu[gpu]"
+uv add "skdim-gpu[gpu]"
 ```
 
 ### Development Installation
 ```bash
 git clone https://github.com/AxelRolov/skdim-gpu
 cd skdim-gpu
-pdm install -G all
+uv sync --extra all
 ```
 
 ## Quick Start

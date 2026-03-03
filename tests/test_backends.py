@@ -10,10 +10,9 @@ import numpy as np
 from typing import List
 
 from skdim_gpu.backends import (
-    get_backend, 
-    NumpyBackend, 
+    get_backend,
+    NumpyBackend,
     CupyBackend,
-    FaissBackend,
     TorchBackend,
     list_available_backends
 )
@@ -55,17 +54,6 @@ class TestBackendRegistry:
         assert isinstance(backend, CupyBackend)
         assert backend.name == "cupy"
         assert backend.is_gpu
-        assert backend.is_available()
-    
-    @pytest.mark.skipif(
-        "faiss" not in list_available_backends(),
-        reason="FAISS not available"
-    )
-    def test_get_backend_faiss(self):
-        """Test FAISS backend creation."""
-        backend = get_backend("faiss", "auto")
-        assert isinstance(backend, FaissBackend)
-        assert backend.name == "faiss"
         assert backend.is_available()
     
     @pytest.mark.skipif(

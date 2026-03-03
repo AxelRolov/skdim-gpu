@@ -242,7 +242,7 @@ class BenchmarkRunner:
             for estimator_class in estimators:
                 for backend in backends:
                     # Determine device based on backend
-                    if backend in {"cupy", "faiss"}:
+                    if backend in {"cupy"}:
                         devices = ["cuda"] if backend != "numpy" else ["cpu"]
                     else:
                         devices = ["auto"]
