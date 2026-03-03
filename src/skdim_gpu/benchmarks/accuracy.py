@@ -11,7 +11,7 @@ from typing import Dict, List, Optional, Tuple, Any
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..id import DANCo, TwoNN, MiND_ML, FisherS, CorrInt, ESS, MLE, MADA, lPCA
+from ..id import DANCo, TwoNN, MiND_ML, FisherS, CorrInt, ESS, MLE, MADA
 from ..datasets import generate_benchmark_suite, generate_manifold_data
 from ..utils.logging import get_logger
 

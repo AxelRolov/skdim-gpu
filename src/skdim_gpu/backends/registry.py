@@ -104,7 +104,7 @@ def detect_best_backend(
         available_backends = [b for b in available_backends if b in cpu_backends]
     elif device == "cuda":
         # GPU-capable backends
-        gpu_backends = ["cupy", "faiss", "torch"]
+        gpu_backends = ["cupy", "torch"]
         gpu_available = [b for b in available_backends if b in gpu_backends]
         if gpu_available:
             available_backends = gpu_available
@@ -121,8 +121,6 @@ def detect_best_backend(
         # Base scores
         if backend_name == "cupy":
             score += 100  # Best overall GPU performance
-        elif backend_name == "faiss":
-            score += 90   # Excellent for k-NN search
         elif backend_name == "torch":
             score += 80   # Good GPU performance, great ecosystem
         elif backend_name == "numpy":
@@ -131,9 +129,7 @@ def detect_best_backend(
         # Size-based adjustments
         if data_size is not None:
             if data_size > 100000:  # Large datasets
-                if backend_name == "faiss":
-                    score += 20  # FAISS excels with large datasets
-                elif backend_name == "cupy":
+                if backend_name == "cupy":
                     score += 15  # CuPy handles large arrays well
             elif data_size < 1000:  # Small datasets
                 if backend_name == "numpy":
@@ -228,7 +224,7 @@ def _get_fallback_backend(device: DeviceType) -> BaseBackend:
     fallback_order = ["numpy"]  # Always available
     
     if device in {"auto", "cuda"}:
-        fallback_order = ["cupy", "torch", "faiss", "numpy"]
+        fallback_order = ["cupy", "torch", "numpy"]
     
     for backend_name in fallback_order:
         if backend_name in _BACKEND_REGISTRY:

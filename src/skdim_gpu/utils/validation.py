@@ -12,7 +12,7 @@ from ..utils.logging import get_logger
 logger = get_logger(__name__)
 
 DeviceType = Literal["auto", "cpu", "cuda"]
-BackendType = Literal["auto", "numpy", "cupy", "faiss", "torch"]
+BackendType = Literal["auto", "numpy", "cupy", "torch"]
 
 
 def validate_array(
@@ -174,7 +174,7 @@ def validate_device_backend(
     device : DeviceType
         Device specification ("auto", "cpu", "cuda").
     backend : BackendType
-        Backend specification ("auto", "numpy", "cupy", "faiss", "torch").
+        Backend specification ("auto", "numpy", "cupy", "torch").
         
     Returns
     -------
@@ -187,7 +187,7 @@ def validate_device_backend(
         If combination is invalid.
     """
     valid_devices = {"auto", "cpu", "cuda"}
-    valid_backends = {"auto", "numpy", "cupy", "faiss", "torch"}
+    valid_backends = {"auto", "numpy", "cupy", "torch"}
     
     if device not in valid_devices:
         raise ValueError(f"device must be one of {valid_devices}, got '{device}'")

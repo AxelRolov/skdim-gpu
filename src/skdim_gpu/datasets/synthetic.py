@@ -11,13 +11,6 @@ from ..utils.logging import get_logger
 
 logger = get_logger(__name__)
 
-# Try to import skdim datasets for compatibility
-try:
-    import skdim.datasets
-    SKDIM_DATASETS_AVAILABLE = True
-except ImportError:
-    logger.debug("skdim.datasets not available, using custom implementations")
-    SKDIM_DATASETS_AVAILABLE = False
 
 
 def hyperBall(
@@ -48,11 +41,6 @@ def hyperBall(
     np.ndarray
         Generated points of shape (n, ambient_dim).
     """
-    if SKDIM_DATASETS_AVAILABLE:
-        # Use skdim implementation if available
-        return skdim.datasets.hyperBall(n=n, d=d, radius=radius, random_state=random_state)
-    
-    # Custom implementation
     if ambient_dim is None:
         ambient_dim = d
     
@@ -101,11 +89,6 @@ def hyperSphere(
     np.ndarray
         Generated points of shape (n, ambient_dim).
     """
-    if SKDIM_DATASETS_AVAILABLE:
-        # Use skdim implementation if available (without radius parameter)
-        return skdim.datasets.hyperSphere(n=n, d=d, random_state=random_state)
-    
-    # Custom implementation
     if ambient_dim is None:
         ambient_dim = d + 1
     

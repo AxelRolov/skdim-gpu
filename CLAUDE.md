@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-skdim-gpu is a GPU-accelerated wrapper for [scikit-dimension](https://github.com/scikit-learn-contrib/scikit-dimension) that provides intrinsic dimension estimation with seamless CPU fallbacks. It wraps skdim estimators with GPU-accelerated preprocessing (k-NN, PCA, pairwise distances) while the actual estimation runs on CPU via scikit-dimension.
+skdim-gpu provides native GPU-accelerated intrinsic dimension estimation. All estimation algorithms are implemented directly using backend array operations (numpy / cupy / torch) — scikit-dimension is an **optional** dependency used only for benchmarking comparisons via `benchmarks/reference.py`.
 
 ## Build & Development Commands
 
@@ -45,22 +45,41 @@ Backend selection is managed by `registry.py`:
 
 Each backend must implement: `to_backend()`, `to_numpy()`, `pairwise_distances()`, `knn_search()`, `pca()`.
 
-### Estimator Wrapper System (`src/skdim_gpu/id/`)
+### Backend Math Utility (`src/skdim_gpu/utils/backend_math.py`)
 
-`BaseEstimator` (`id/base.py`) wraps scikit-dimension estimators. The GPU acceleration pattern is:
+`get_xp(backend)` returns the appropriate array module (numpy, cupy, or a TorchCompat wrapper) so estimator code can use a single API (`xp.log()`, `xp.sort()`, etc.) regardless of backend.
 
-1. Convert data to backend format (`to_backend`)
-2. Compute k-NN on GPU (`knn_search`)
-3. Convert results back to NumPy (`to_numpy`)
-4. Run scikit-dimension estimator on CPU with precomputed neighbors
+### Native Estimator System (`src/skdim_gpu/id/`)
 
-Concrete estimators only need to implement `_create_skdim_estimator()` and `_get_estimator_name()`.
+`BaseEstimator` (`id/base.py`) defines the pattern for all estimators:
 
-**Global estimators** (`global_estimators.py`): DANCo, TwoNN, MLE, MiND_ML, FisherS, CorrInt, ESS, MADA
-**Local estimators** (`local_estimators.py`): lPCA, ESS_local, CorrInt_local (support `fit_pw` for pointwise estimation)
+1. `fit(X)` → `backend.to_backend(X)` → `_estimate_dimension(X_backend, backend)` → result stored in `dimension_`
+
+Concrete estimators implement `_estimate_dimension()` using backend ops directly. Each estimator lives in its own file:
+
+| File | Estimator | Algorithm |
+|------|-----------|-----------|
+| `twonn.py` | TwoNN | mu=r2/r1, sort, linear regression on empirical CDF |
+| `mle.py` | MLE | Levina-Bickel: d_i = (k-2) / sum(log(Rk/Rj)) |
+| `mada.py` | MADA | d_i = log(2) / log(Rk/R_{k/2}) |
+| `mind_ml.py` | MiND_ML | ML on rho=r1/r_{k+1}, bounded scalar optimisation |
+| `corrint.py` | CorrInt | Count pairs within distance thresholds, log-log regression |
+| `fishers.py` | FisherS | Fisher separability via sequential insertion |
+| `danco.py` | DANCo | Angle/norm concentration, KL divergence calibration |
+| `ess.py` | ESS | Simplex skewness in neighborhoods |
+| `lpca.py` | lPCA | Eigenvalue spectrum of local neighborhoods |
+
+`BaseLocalEstimator` (`base.py`) adds `_estimate_dimension_pointwise()` and `fit_pw()` for per-point estimates (used by lPCA, ESS).
+
+### Benchmarking (`src/skdim_gpu/benchmarks/`)
+
+- `reference.py` — wraps scikit-dimension estimators for side-by-side comparison (guarded by `try: import skdim`)
+- `accuracy.py` — accuracy benchmarks across estimators/backends/datasets
+- `performance.py` — timing and memory benchmarks
 
 ### Utilities (`src/skdim_gpu/utils/`)
 
+- `backend_math.py` — `get_xp()` + TorchCompat adapter
 - `memory.py` — Memory-aware batching, `MemoryMonitor` context manager, `cleanup_memory()` for GPU cache clearing
 - `validation.py` — Input validation for arrays, neighbors/distances, device/backend combos
 - `logging.py` — Centralized logging
@@ -74,15 +93,14 @@ Test data generators (hyperBall, hyperSphere, etc.) for benchmarking estimator a
 **Estimator usage:**
 ```python
 import skdim_gpu as skdim
-estimator = skdim.id.DANCo(device="auto", backend="auto")
+estimator = skdim.id.TwoNN(device="auto", backend="auto")
 estimator.fit(data)  # dimension_ attribute holds result
 ```
 
-**Precomputed neighbors (GPU→CPU pipeline):**
+**Comparing with scikit-dimension (requires `pip install scikit-dimension`):**
 ```python
-backend = skdim.get_backend("cupy", "cuda")
-neighbors, distances = backend.knn_search(backend.to_backend(data), k=30)
-estimator.fit(data, neighbors=backend.to_numpy(neighbors), distances=backend.to_numpy(distances))
+from skdim_gpu.benchmarks import compare_estimators
+results = compare_estimators(data, true_dim=5)
 ```
 
 ## Environment
@@ -90,3 +108,4 @@ estimator.fit(data, neighbors=backend.to_numpy(neighbors), distances=backend.to_
 - Python >= 3.11 required
 - GPU support needs CUDA 12.x with CuPy and/or PyTorch
 - Build system: hatchling (managed with uv)
+- scikit-dimension is an optional dependency (install via `uv sync --extra benchmark`)

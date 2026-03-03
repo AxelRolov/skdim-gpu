@@ -1,11 +1,11 @@
 """
-skdim-gpu: GPU-accelerated scikit-dimension wrapper
+skdim-gpu: Native GPU-accelerated intrinsic dimension estimation.
 
-A high-performance wrapper for scikit-dimension that leverages GPU acceleration
-for fast intrinsic dimension estimation with seamless CPU fallbacks.
+Provides intrinsic dimension estimators that run entirely on GPU
+(via CuPy or PyTorch) with seamless CPU/NumPy fallbacks.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 # Import main modules
 from . import backends
@@ -19,7 +19,7 @@ from .utils.logging import get_logger
 
 __all__ = [
     "backends",
-    "utils", 
+    "utils",
     "id",
     "datasets",
     "get_backend",
