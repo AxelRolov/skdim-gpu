@@ -6,17 +6,17 @@ and benchmarking intrinsic dimension estimation algorithms.
 """
 
 from .synthetic import (
-    hyperBall,
-    hyperSphere,
-    hyperCube,
-    swissRoll,
+    generate_benchmark_suite,
     generate_manifold_data,
-    generate_benchmark_suite
+    hyperBall,
+    hyperCube,
+    hyperSphere,
+    swissRoll,
 )
 
 __all__ = [
     "hyperBall",
-    "hyperSphere", 
+    "hyperSphere",
     "hyperCube",
     "swissRoll",
     "generate_manifold_data",

@@ -5,22 +5,18 @@ Provides comprehensive performance benchmarking and comparison tools
 for evaluating GPU acceleration benefits and accuracy.
 """
 
-from .performance import (
-    BenchmarkRunner,
-    run_performance_benchmark,
-    compare_backends,
-    generate_performance_report,
-)
 from .accuracy import (
     AccuracyBenchmark,
-    run_accuracy_benchmark,
     generate_accuracy_report,
+    run_accuracy_benchmark,
 )
-from .reference import (
-    is_skdim_available,
-    compare_estimators,
-    run_skdim_estimator,
+from .performance import (
+    BenchmarkRunner,
+    compare_backends,
+    generate_performance_report,
+    run_performance_benchmark,
 )
+from .reference import compare_estimators, is_skdim_available, run_skdim_estimator
 
 __all__ = [
     "BenchmarkRunner",

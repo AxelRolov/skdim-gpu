@@ -6,24 +6,24 @@ with automatic device detection and fallback mechanisms.
 """
 
 from .base import BaseBackend
+from .cupy_backend import CupyBackend
 from .numpy_backend import NumpyBackend
-from .cupy_backend import CupyBackend  
-from .torch_backend import TorchBackend
 from .registry import (
-    get_backend, 
-    set_default_backend, 
-    list_available_backends,
     detect_best_backend,
-    get_backend_info
+    get_backend,
+    get_backend_info,
+    list_available_backends,
+    set_default_backend,
 )
+from .torch_backend import TorchBackend
 
 __all__ = [
     "BaseBackend",
-    "NumpyBackend", 
+    "NumpyBackend",
     "CupyBackend",
     "TorchBackend",
     "get_backend",
-    "set_default_backend", 
+    "set_default_backend",
     "list_available_backends",
     "detect_best_backend",
     "get_backend_info",

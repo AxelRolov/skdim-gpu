@@ -19,10 +19,9 @@ Algorithm
 """
 
 import numpy as np
-from typing import Optional
 
-from .base import BaseEstimator, BaseLocalEstimator, BaseBackend
 from ..utils.logging import get_logger
+from .base import BaseBackend, BaseLocalEstimator
 
 logger = get_logger(__name__)
 
@@ -76,12 +75,7 @@ class ESS(BaseLocalEstimator):
         k = min(max(10, n_features + 1), n_samples - 1)
 
         # k-NN (GPU accelerated)
-        indices, distances = backend.knn_search(
-            X_backend, k=k, return_distances=True
-        )
-
-        X = backend.to_numpy(X_backend).astype(np.float64)
-        idx = backend.to_numpy(indices).astype(np.int64)
+        indices, distances = backend.knn_search(X_backend, k=k, return_distances=True)
 
         d_max = min(self.d_max, n_features, k)
 
@@ -93,19 +87,13 @@ class ESS(BaseLocalEstimator):
         results = np.zeros(n_samples)
 
         for i in range(n_samples):
-            # Local neighborhood: the point itself plus its k NNs
-            local_idx = idx[i]
-            local_points = X[local_idx[:k]]  # (k, n_features)
-
-            # Center on point i
-            center = X[i]
-            local_centered = local_points - center
-
             # Compute pairwise distances within the neighborhood
             # Use edge lengths of simplices formed by subsets
             # Simplified: compute the skewness based on distance distribution
-            dists = distances if not hasattr(distances, 'numpy') else distances
-            local_dists = backend.to_numpy(dists) if not isinstance(dists, np.ndarray) else dists
+            dists = distances if not hasattr(distances, "numpy") else distances
+            local_dists = (
+                backend.to_numpy(dists) if not isinstance(dists, np.ndarray) else dists
+            )
             nn_dists = local_dists[i, :k].astype(np.float64)
 
             if nn_dists[-1] < 1e-10:
@@ -153,6 +141,7 @@ class ESS(BaseLocalEstimator):
         We use the approximation:  E[S] ≈ d / (d + 1) for the geo/arith ratio.
         """
         from scipy.special import digamma
+
         # The ratio geo_mean / arith_mean for uniform distances in d dimensions
         # is approximately:
         return np.exp(digamma(1) - digamma(d + 1) + np.log(d))

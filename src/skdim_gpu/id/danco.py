@@ -11,7 +11,8 @@ Algorithm
 ---------
 1. For each point, find k nearest neighbors.
 2. Compute:
-   - Norm ratios:   rho_i = ||nn1_i|| / ||nn_k_i||   (ratio of nearest to k-th NN distances)
+   - Norm ratios:   rho_i = ||nn1_i|| / ||nn_k_i||
+     (ratio of nearest to k-th NN distances)
    - Angles:        theta_i = angle between vectors (nn1_i - x_i) and (nn2_i - x_i)
 3. The distributions of rho and theta depend on intrinsic dimension d.
 4. For each candidate d, compute the theoretical distributions and measure
@@ -20,11 +21,9 @@ Algorithm
 """
 
 import numpy as np
-from typing import Optional
-from scipy.special import gamma as gamma_func, beta as beta_func
 
-from .base import BaseEstimator, BaseBackend
 from ..utils.logging import get_logger
+from .base import BaseBackend, BaseEstimator
 
 logger = get_logger(__name__)
 
@@ -74,9 +73,7 @@ class DANCo(BaseEstimator):
         D_max = min(self.D, n_features)
 
         # k-NN search (GPU-accelerated)
-        indices, distances = backend.knn_search(
-            X_backend, k=k, return_distances=True
-        )
+        indices, distances = backend.knn_search(X_backend, k=k, return_distances=True)
 
         # Convert to numpy for the calibration loop
         X = backend.to_numpy(X_backend).astype(np.float64)
@@ -182,7 +179,12 @@ class DANCo(BaseEstimator):
             r = np.linspace(max(bins[i], 1e-10), min(bins[i + 1], 1.0 - 1e-10), n_quad)
             # p(rho) = d*(k-1) * rho^{d-1} * (1 - rho^d)^{k-2}
             rho_d = np.power(r, d)
-            integrand = d * (k - 1) * np.power(r, d - 1) * np.power(np.maximum(1.0 - rho_d, 1e-300), k - 2)
+            integrand = (
+                d
+                * (k - 1)
+                * np.power(r, d - 1)
+                * np.power(np.maximum(1.0 - rho_d, 1e-300), k - 2)
+            )
             pdf[i] = np.trapz(integrand, r)
 
         total = np.sum(pdf)

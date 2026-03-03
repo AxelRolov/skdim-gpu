@@ -6,14 +6,17 @@ results can be compared side-by-side.  scikit-dimension is an optional
 dependency — this module gracefully degrades if it is not installed.
 """
 
+from typing import Any, Dict, List, Optional
+
 import numpy as np
-from typing import Dict, List, Optional, Any
+
 from ..utils.logging import get_logger
 
 logger = get_logger(__name__)
 
 try:
     import skdim
+
     SKDIM_AVAILABLE = True
 except ImportError:
     skdim = None
@@ -102,7 +105,15 @@ def compare_estimators(
     from .. import id as native_id
 
     if estimator_names is None:
-        estimator_names = ["TwoNN", "MLE", "MiND_ML", "MADA", "CorrInt", "FisherS", "DANCo"]
+        estimator_names = [
+            "TwoNN",
+            "MLE",
+            "MiND_ML",
+            "MADA",
+            "CorrInt",
+            "FisherS",
+            "DANCo",
+        ]
 
     native_map = {
         "TwoNN": native_id.TwoNN,
@@ -119,7 +130,11 @@ def compare_estimators(
     results = {}
 
     for name in estimator_names:
-        entry: Dict[str, Optional[float]] = {"true": true_dim, "native": None, "skdim": None}
+        entry: Dict[str, Optional[float]] = {
+            "true": true_dim,
+            "native": None,
+            "skdim": None,
+        }
 
         # Native
         if name in native_map:

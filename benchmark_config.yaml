@@ -1,0 +1,48 @@
+# Benchmark configuration for skdim-gpu
+# Usage: python scripts/run_benchmarks.py --config benchmark_config.yaml
+
+output_dir: "benchmark_results"
+random_state: 42
+
+# Which benchmark suites to run (toggle on/off)
+run:
+  accuracy: true
+  performance: true
+  reference_comparison: true  # native vs skdim (skipped if skdim not installed)
+
+# Estimators to benchmark
+estimators:
+  - TwoNN
+  - MLE
+  - MADA
+  - MiND_ML
+  - CorrInt
+  - FisherS
+  - DANCo
+
+# Backends to test (or ["auto"] to use all available)
+backends: ["auto"]
+
+# Dataset generation
+datasets:
+  manifold_types: ["ball", "sphere", "swiss_roll"]
+  sample_sizes: [500, 1000, 5000]
+  intrinsic_dims: [3, 5, 10]
+  ambient_factor: 2.0  # ambient_dim = intrinsic_dim * factor
+  noise_levels: [0.0, 0.1]
+
+# Accuracy-specific settings
+accuracy:
+  test_noise_robustness: true
+  test_dimension_range: true
+
+# Performance-specific settings
+performance:
+  n_runs: 3        # repeat each timing measurement
+  max_samples: 50000
+  max_features: 256
+
+# Report generation
+reports:
+  generate_csv: true
+  generate_markdown: true

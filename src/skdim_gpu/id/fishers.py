@@ -21,11 +21,9 @@ Algorithm
 """
 
 import numpy as np
-from typing import Optional
 
-from .base import BaseEstimator, BaseBackend
 from ..utils.logging import get_logger
-from ..utils.backend_math import get_xp
+from .base import BaseBackend, BaseEstimator
 
 logger = get_logger(__name__)
 
@@ -65,7 +63,6 @@ class FisherS(BaseEstimator):
         return "FisherS"
 
     def _estimate_dimension(self, X_backend, backend: BaseBackend) -> float:
-        xp = get_xp(backend)
         n_samples = X_backend.shape[0]
 
         # Convert to numpy for the main algorithm (involves random permutations
@@ -95,7 +92,8 @@ class FisherS(BaseEstimator):
         # Invert to get dimension
         # Under the Fisher separability model for data on a sphere in R^d:
         #   p_sep ≈ 1 - n / 2^{alpha * d}
-        # A simpler inversion:  d ≈ log2(n) / alpha  where alpha = -log2(1 - p_sep) / log2(n)
+        # A simpler inversion:  d ≈ log2(n) / alpha
+        #   where alpha = -log2(1 - p_sep) / log2(n)
         # More directly, use:  d ≈ log2(n) * p_sep / (1 - p_sep + eps)
         # We use the standard approach from the literature.
 
