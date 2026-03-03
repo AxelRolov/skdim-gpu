@@ -20,10 +20,9 @@ Algorithm
 """
 
 import numpy as np
-from typing import Optional
 
-from .base import BaseLocalEstimator, BaseBackend
 from ..utils.logging import get_logger
+from .base import BaseBackend, BaseLocalEstimator
 
 logger = get_logger(__name__)
 
@@ -73,13 +72,10 @@ class lPCA(BaseLocalEstimator):
         self, X_backend, backend: BaseBackend
     ) -> np.ndarray:
         n_samples = X_backend.shape[0]
-        n_features = X_backend.shape[1]
         k = min(self.n_neighbors, n_samples - 1)
 
         # k-NN search (GPU accelerated)
-        indices, _distances = backend.knn_search(
-            X_backend, k=k, return_distances=True
-        )
+        indices, _distances = backend.knn_search(X_backend, k=k, return_distances=True)
 
         X = backend.to_numpy(X_backend).astype(np.float64)
         idx = backend.to_numpy(indices).astype(np.int64)
@@ -102,7 +98,7 @@ class lPCA(BaseLocalEstimator):
                 results[i] = 1.0
                 continue
 
-            eigenvalues = s ** 2 / (k - 1)
+            eigenvalues = s**2 / (k - 1)
 
             if len(eigenvalues) < 2:
                 results[i] = 1.0

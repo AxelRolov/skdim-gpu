@@ -19,11 +19,10 @@ Algorithm
 """
 
 import numpy as np
-from typing import Optional, Literal
 
-from .base import BaseEstimator, BaseBackend
-from ..utils.logging import get_logger
 from ..utils.backend_math import get_xp
+from ..utils.logging import get_logger
+from .base import BaseBackend, BaseEstimator
 
 logger = get_logger(__name__)
 
@@ -69,9 +68,11 @@ class TwoNN(BaseEstimator):
         eps = 1e-10
         if backend.name == "torch":
             import torch
+
             r1 = torch.clamp(r1, min=eps)
         elif backend.name == "cupy":
             import cupy
+
             r1 = cupy.maximum(r1, eps)
         else:
             r1 = np.maximum(r1, eps)

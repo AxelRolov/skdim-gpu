@@ -16,11 +16,9 @@ Global estimate = mean(d_i).
 """
 
 import numpy as np
-from typing import Optional
 
-from .base import BaseEstimator, BaseBackend
 from ..utils.logging import get_logger
-from ..utils.backend_math import get_xp
+from .base import BaseBackend, BaseEstimator
 
 logger = get_logger(__name__)
 
@@ -63,9 +61,7 @@ class MADA(BaseEstimator):
         half_k = k // 2
 
         # k-NN search
-        _indices, distances = backend.knn_search(
-            X_backend, k=k, return_distances=True
-        )
+        _indices, distances = backend.knn_search(X_backend, k=k, return_distances=True)
 
         # Convert to numpy (small per-point computation)
         dist_np = backend.to_numpy(distances).astype(np.float64)

@@ -5,14 +5,14 @@ Provides centralized backend management with automatic detection,
 fallback mechanisms, and performance-based selection.
 """
 
-from typing import Dict, List, Optional, Type, Literal
 import os
+from typing import Dict, List, Literal, Optional, Type
 
-from .base import BaseBackend
-from .numpy_backend import NumpyBackend
-from .cupy_backend import CupyBackend
-from .torch_backend import TorchBackend
 from ..utils.logging import get_logger
+from .base import BaseBackend
+from .cupy_backend import CupyBackend
+from .numpy_backend import NumpyBackend
+from .torch_backend import TorchBackend
 
 logger = get_logger(__name__)
 
@@ -33,7 +33,7 @@ _DEFAULT_BACKEND: str = "auto"
 def register_backend(name: str, backend_class: Type[BaseBackend]) -> None:
     """
     Register a new backend.
-    
+
     Parameters
     ----------
     name : str
@@ -48,7 +48,7 @@ def register_backend(name: str, backend_class: Type[BaseBackend]) -> None:
 def list_available_backends() -> List[str]:
     """
     List all available backends on the current system.
-    
+
     Returns
     -------
     List[str]
@@ -62,18 +62,18 @@ def list_available_backends() -> List[str]:
                 available.append(name)
         except Exception as e:
             logger.debug(f"Backend {name} not available: {e}")
-    
+
     return available
 
 
 def detect_best_backend(
     device: DeviceType = "auto",
     data_size: Optional[int] = None,
-    prefer_gpu: bool = True
+    prefer_gpu: bool = True,
 ) -> str:
     """
     Automatically detect the best available backend.
-    
+
     Parameters
     ----------
     device : DeviceType, default="auto"
@@ -82,21 +82,21 @@ def detect_best_backend(
         Expected data size for optimization hints.
     prefer_gpu : bool, default=True
         Whether to prefer GPU backends when available.
-        
+
     Returns
     -------
     str
         Name of the best available backend.
     """
     available_backends = list_available_backends()
-    
+
     if not available_backends:
         raise RuntimeError("No backends available")
-    
+
     # Always have numpy as fallback
     if "numpy" not in available_backends:
         available_backends.append("numpy")
-    
+
     # Filter by device preference
     if device == "cpu":
         # CPU-only backends
@@ -111,21 +111,21 @@ def detect_best_backend(
         else:
             logger.warning("No GPU backends available, falling back to CPU")
             available_backends = ["numpy"]
-    
+
     # Rank backends by performance and suitability
     backend_scores = {}
-    
+
     for backend_name in available_backends:
         score = 0
-        
+
         # Base scores
         if backend_name == "cupy":
             score += 100  # Best overall GPU performance
         elif backend_name == "torch":
-            score += 80   # Good GPU performance, great ecosystem
+            score += 80  # Good GPU performance, great ecosystem
         elif backend_name == "numpy":
-            score += 50   # Reliable fallback
-        
+            score += 50  # Reliable fallback
+
         # Size-based adjustments
         if data_size is not None:
             if data_size > 100000:  # Large datasets
@@ -134,7 +134,7 @@ def detect_best_backend(
             elif data_size < 1000:  # Small datasets
                 if backend_name == "numpy":
                     score += 10  # NumPy overhead is minimal for small data
-        
+
         # GPU preference adjustment
         if prefer_gpu:
             backend_class = _BACKEND_REGISTRY[backend_name]
@@ -144,28 +144,25 @@ def detect_best_backend(
                     score += 30
             except Exception:
                 pass
-        
+
         backend_scores[backend_name] = score
-    
+
     # Select highest scoring backend
     best_backend = max(backend_scores, key=backend_scores.get)
-    
+
     logger.info(
-        f"Selected backend: {best_backend} "
-        f"(device={device}, data_size={data_size})"
+        f"Selected backend: {best_backend} " f"(device={device}, data_size={data_size})"
     )
-    
+
     return best_backend
 
 
 def get_backend(
-    backend: BackendType = "auto",
-    device: DeviceType = "auto",
-    **kwargs
+    backend: BackendType = "auto", device: DeviceType = "auto", **kwargs
 ) -> BaseBackend:
     """
     Get a backend instance.
-    
+
     Parameters
     ----------
     backend : BackendType, default="auto"
@@ -174,12 +171,12 @@ def get_backend(
         Device specification.
     **kwargs
         Additional arguments passed to backend constructor.
-        
+
     Returns
     -------
     BaseBackend
         Configured backend instance.
-        
+
     Raises
     ------
     ValueError
@@ -187,33 +184,31 @@ def get_backend(
     RuntimeError
         If no suitable backend can be found.
     """
-    global _DEFAULT_BACKEND
-    
     # Resolve backend selection
     if backend == "auto":
         backend = _DEFAULT_BACKEND
         if backend == "auto":
             backend = detect_best_backend(device=device)
-    
+
     # Validate backend
     if backend not in _BACKEND_REGISTRY:
         available = list(_BACKEND_REGISTRY.keys())
         raise ValueError(
             f"Unknown backend '{backend}'. Available backends: {available}"
         )
-    
+
     # Create backend instance
     backend_class = _BACKEND_REGISTRY[backend]
-    
+
     try:
         backend_instance = backend_class(device=device, **kwargs)
-        
+
         if not backend_instance.is_available():
             logger.warning(f"Backend {backend} not available, trying fallback")
             return _get_fallback_backend(device)
-        
+
         return backend_instance
-        
+
     except Exception as e:
         logger.warning(f"Failed to create {backend} backend: {e}, trying fallback")
         return _get_fallback_backend(device)
@@ -222,24 +217,24 @@ def get_backend(
 def _get_fallback_backend(device: DeviceType) -> BaseBackend:
     """Get a fallback backend when primary choice fails."""
     fallback_order = ["numpy"]  # Always available
-    
+
     if device in {"auto", "cuda"}:
         fallback_order = ["cupy", "torch", "numpy"]
-    
+
     for backend_name in fallback_order:
         if backend_name in _BACKEND_REGISTRY:
             try:
                 backend_class = _BACKEND_REGISTRY[backend_name]
                 backend_instance = backend_class(device=device)
-                
+
                 if backend_instance.is_available():
                     logger.info(f"Using fallback backend: {backend_name}")
                     return backend_instance
-                    
+
             except Exception as e:
                 logger.debug(f"Fallback backend {backend_name} failed: {e}")
                 continue
-    
+
     # Last resort: NumPy with CPU
     try:
         return NumpyBackend(device="cpu")
@@ -250,20 +245,20 @@ def _get_fallback_backend(device: DeviceType) -> BaseBackend:
 def set_default_backend(backend: BackendType) -> None:
     """
     Set the default backend for automatic selection.
-    
+
     Parameters
     ----------
     backend : BackendType
         Default backend name.
     """
     global _DEFAULT_BACKEND
-    
+
     if backend != "auto" and backend not in _BACKEND_REGISTRY:
         available = list(_BACKEND_REGISTRY.keys()) + ["auto"]
         raise ValueError(
             f"Unknown backend '{backend}'. Available backends: {available}"
         )
-    
+
     _DEFAULT_BACKEND = backend
     logger.info(f"Set default backend to: {backend}")
 
@@ -271,14 +266,14 @@ def set_default_backend(backend: BackendType) -> None:
 def get_backend_info() -> Dict[str, Dict[str, any]]:
     """
     Get information about all registered backends.
-    
+
     Returns
     -------
     Dict[str, Dict[str, any]]
         Backend information including availability and capabilities.
     """
     info = {}
-    
+
     for name, backend_class in _BACKEND_REGISTRY.items():
         try:
             backend = backend_class()
@@ -295,7 +290,7 @@ def get_backend_info() -> Dict[str, Dict[str, any]]:
                 "class": backend_class.__name__,
                 "module": backend_class.__module__,
             }
-    
+
     return info
 
 

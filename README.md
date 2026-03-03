@@ -5,7 +5,7 @@ GPU-accelerated wrapper for [scikit-dimension](https://github.com/scikit-learn-c
 ## Features
 
 - 🚀 **GPU Acceleration**: Leverage CuPy, cuML, cuGraph, and PyTorch for 5-10x speedups
-- 🔄 **Backend Abstraction**: Seamless switching between NumPy, CuPy, and PyTorch backends  
+- 🔄 **Backend Abstraction**: Seamless switching between NumPy, CuPy, and PyTorch backends
 - 📊 **scikit-dimension Integration**: Full compatibility with skdim estimators (TwoNN, DANCo, MiND_ML, FisherS, CorrInt, ESS)
 - 🛡️ **Robust Fallbacks**: Automatic CPU fallback when CUDA is unavailable
 - 📈 **Scalable**: Handle datasets with 200k+ samples efficiently
@@ -52,7 +52,7 @@ estimator.fit(data)
 ## Performance Targets
 
 - **50k × 64 samples**: ≥5x speedup vs CPU
-- **200k × 256 samples**: ≥10x speedup vs CPU  
+- **200k × 256 samples**: ≥10x speedup vs CPU
 - **Memory Efficient**: No OOM on target datasets with batched operations
 
 ## Supported Estimators

@@ -6,9 +6,11 @@ and memory usage monitoring across different backends.
 """
 
 import gc
-import psutil
+from typing import Iterator, Optional, Tuple
+
 import numpy as np
-from typing import Iterator, Tuple, Optional, Union, Any
+import psutil
+
 from ..utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -17,7 +19,7 @@ logger = get_logger(__name__)
 def get_available_memory() -> int:
     """
     Get available system memory in bytes.
-    
+
     Returns
     -------
     int
@@ -29,7 +31,7 @@ def get_available_memory() -> int:
 def get_gpu_memory() -> Tuple[int, int]:
     """
     Get GPU memory information if available.
-    
+
     Returns
     -------
     Tuple[int, int]
@@ -37,6 +39,7 @@ def get_gpu_memory() -> Tuple[int, int]:
     """
     try:
         import cupy as cp
+
         mempool = cp.get_default_memory_pool()
         free_bytes = mempool.free_bytes()
         total_bytes = mempool.total_bytes()
@@ -46,14 +49,14 @@ def get_gpu_memory() -> Tuple[int, int]:
 
 
 def estimate_memory_usage(
-    n_samples: int, 
-    n_features: int, 
+    n_samples: int,
+    n_features: int,
     dtype: np.dtype = np.float64,
-    operation: str = "pairwise_distances"
+    operation: str = "pairwise_distances",
 ) -> int:
     """
     Estimate memory usage for common operations.
-    
+
     Parameters
     ----------
     n_samples : int
@@ -64,20 +67,20 @@ def estimate_memory_usage(
         Data type.
     operation : str, default="pairwise_distances"
         Operation type ("pairwise_distances", "knn", "pca").
-        
+
     Returns
     -------
     int
         Estimated memory usage in bytes.
     """
     element_size = np.dtype(dtype).itemsize
-    
+
     if operation == "pairwise_distances":
         # Input data + distance matrix
         input_memory = n_samples * n_features * element_size
         distance_memory = n_samples * n_samples * element_size
         return input_memory + distance_memory
-        
+
     elif operation == "knn":
         # Input data + neighbors + distances (assume k=10% of n_samples)
         k = max(10, n_samples // 10)
@@ -85,14 +88,14 @@ def estimate_memory_usage(
         neighbors_memory = n_samples * k * 4  # int32
         distances_memory = n_samples * k * element_size
         return input_memory + neighbors_memory + distances_memory
-        
+
     elif operation == "pca":
         # Input data + transformed data + components
         input_memory = n_samples * n_features * element_size
         components_memory = n_features * n_features * element_size
         transformed_memory = n_samples * n_features * element_size
         return input_memory + components_memory + transformed_memory
-        
+
     else:
         # Default: just input data
         return n_samples * n_features * element_size
@@ -104,11 +107,11 @@ def calculate_batch_size(
     available_memory: Optional[int] = None,
     memory_fraction: float = 0.8,
     operation: str = "pairwise_distances",
-    dtype: np.dtype = np.float64
+    dtype: np.dtype = np.float64,
 ) -> int:
     """
     Calculate optimal batch size for memory-efficient processing.
-    
+
     Parameters
     ----------
     n_samples : int
@@ -123,7 +126,7 @@ def calculate_batch_size(
         Operation type for memory estimation.
     dtype : np.dtype, default=np.float64
         Data type.
-        
+
     Returns
     -------
     int
@@ -131,41 +134,39 @@ def calculate_batch_size(
     """
     if available_memory is None:
         available_memory = get_available_memory()
-    
+
     usable_memory = int(available_memory * memory_fraction)
-    
+
     # Binary search for optimal batch size
     min_batch = 1
     max_batch = n_samples
-    
+
     while min_batch < max_batch:
         batch_size = (min_batch + max_batch + 1) // 2
         estimated_usage = estimate_memory_usage(
             batch_size, n_features, dtype, operation
         )
-        
+
         if estimated_usage <= usable_memory:
             min_batch = batch_size
         else:
             max_batch = batch_size - 1
-    
+
     batch_size = max(1, min_batch)
     logger.debug(
         f"Calculated batch size: {batch_size} for {n_samples} samples "
         f"({available_memory / 1e9:.1f}GB available memory)"
     )
-    
+
     return batch_size
 
 
 def batch_iterator(
-    X: np.ndarray, 
-    batch_size: Optional[int] = None,
-    memory_fraction: float = 0.8
+    X: np.ndarray, batch_size: Optional[int] = None, memory_fraction: float = 0.8
 ) -> Iterator[Tuple[np.ndarray, slice]]:
     """
     Create batches of data for memory-efficient processing.
-    
+
     Parameters
     ----------
     X : np.ndarray
@@ -174,19 +175,19 @@ def batch_iterator(
         Batch size. If None, calculates optimal size.
     memory_fraction : float, default=0.8
         Fraction of available memory to use.
-        
+
     Yields
     ------
     Tuple[np.ndarray, slice]
         (batch_data, batch_slice) for each batch.
     """
     n_samples, n_features = X.shape
-    
+
     if batch_size is None:
         batch_size = calculate_batch_size(
             n_samples, n_features, memory_fraction=memory_fraction
         )
-    
+
     for start in range(0, n_samples, batch_size):
         end = min(start + batch_size, n_samples)
         batch_slice = slice(start, end)
@@ -195,22 +196,22 @@ def batch_iterator(
 
 class MemoryMonitor:
     """Context manager for monitoring memory usage during operations."""
-    
+
     def __init__(self, operation_name: str = "operation"):
         self.operation_name = operation_name
         self.start_memory = None
         self.peak_memory = None
-        
+
     def __enter__(self):
         gc.collect()  # Clean up before monitoring
         self.start_memory = psutil.Process().memory_info().rss
         return self
-        
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         gc.collect()
         end_memory = psutil.Process().memory_info().rss
         self.peak_memory = end_memory
-        
+
         memory_used = (end_memory - self.start_memory) / 1e6  # MB
         logger.info(
             f"{self.operation_name} used {memory_used:.1f}MB "
@@ -221,7 +222,7 @@ class MemoryMonitor:
 def cleanup_memory(backend: str = "auto") -> None:
     """
     Clean up memory for the specified backend.
-    
+
     Parameters
     ----------
     backend : str, default="auto"
@@ -229,18 +230,20 @@ def cleanup_memory(backend: str = "auto") -> None:
     """
     if backend in {"auto", "numpy"}:
         gc.collect()
-    
+
     if backend in {"auto", "cupy"}:
         try:
             import cupy as cp
+
             cp.get_default_memory_pool().free_all_blocks()
             logger.debug("Cleaned up CuPy memory pool")
         except ImportError:
             pass
-    
+
     if backend in {"auto", "torch"}:
         try:
             import torch
+
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
                 logger.debug("Cleaned up PyTorch CUDA cache")

@@ -5,15 +5,14 @@ Tests estimator functionality, accuracy, and GPU acceleration
 with synthetic datasets of known dimensionality.
 """
 
-import pytest
-import numpy as np
-from typing import List, Dict
+from typing import Dict, List
 
-from skdim_gpu.id import (
-    DANCo, TwoNN, MiND_ML, FisherS, CorrInt, ESS, MLE, MADA, lPCA,
-)
-from skdim_gpu.datasets import hyperBall, hyperSphere, generate_manifold_data
+import numpy as np
+import pytest
+
 from skdim_gpu.backends import list_available_backends
+from skdim_gpu.datasets import generate_manifold_data, hyperBall
+from skdim_gpu.id import ESS, MADA, MLE, CorrInt, DANCo, FisherS, MiND_ML, TwoNN, lPCA
 from skdim_gpu.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -102,7 +101,10 @@ class TestEstimatorAccuracy:
                 {
                     "data": data,
                     "true_dim": true_dim,
-                    "name": f"{manifold_type}_{n_samples}x{intrinsic_dim}d_amb{ambient_dim}",
+                    "name": (
+                        f"{manifold_type}_{n_samples}"
+                        f"x{intrinsic_dim}d_amb{ambient_dim}"
+                    ),
                 }
             )
         return datasets
@@ -175,12 +177,20 @@ class TestEstimatorAccuracy:
     def test_noise_robustness(self):
         """Test that noise doesn't completely destroy estimates."""
         X_clean, true_dim = generate_manifold_data(
-            "ball", n_samples=1000, intrinsic_dim=5, ambient_dim=10,
-            noise=0.0, random_state=42,
+            "ball",
+            n_samples=1000,
+            intrinsic_dim=5,
+            ambient_dim=10,
+            noise=0.0,
+            random_state=42,
         )
         X_noisy, _ = generate_manifold_data(
-            "ball", n_samples=1000, intrinsic_dim=5, ambient_dim=10,
-            noise=0.1, random_state=42,
+            "ball",
+            n_samples=1000,
+            intrinsic_dim=5,
+            ambient_dim=10,
+            noise=0.1,
+            random_state=42,
         )
 
         for EstimatorClass in [TwoNN, MLE]:
@@ -190,7 +200,9 @@ class TestEstimatorAccuracy:
             est_noisy = EstimatorClass(backend="numpy", device="cpu")
             est_noisy.fit(X_noisy)
 
-            noise_effect = abs(est_noisy.dimension_ - est_clean.dimension_) / max(est_clean.dimension_, 1e-10)
+            noise_effect = abs(est_noisy.dimension_ - est_clean.dimension_) / max(
+                est_clean.dimension_, 1e-10
+            )
             assert noise_effect < 1.0, (
                 f"{EstimatorClass.__name__} too sensitive: "
                 f"clean={est_clean.dimension_:.2f}, noisy={est_noisy.dimension_:.2f}"
@@ -213,7 +225,11 @@ class TestPerformanceComparison:
             pytest.skip("Need multiple backends for performance comparison")
 
         data, _ = generate_manifold_data(
-            "ball", n_samples=1000, intrinsic_dim=10, ambient_dim=20, random_state=42,
+            "ball",
+            n_samples=1000,
+            intrinsic_dim=10,
+            ambient_dim=20,
+            random_state=42,
         )
 
         for backend in available_backends:

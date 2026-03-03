@@ -5,14 +5,14 @@ These tests are skipped if scikit-dimension is not installed.
 """
 
 import pytest
-import numpy as np
 
-from skdim_gpu.benchmarks.reference import is_skdim_available, compare_estimators
+from skdim_gpu.benchmarks.reference import compare_estimators, is_skdim_available
 from skdim_gpu.datasets import hyperBall, swissRoll
 
 pytestmark = pytest.mark.skipif(
     not is_skdim_available(),
-    reason="scikit-dimension not installed (install with: pip install scikit-dimension)",
+    reason="scikit-dimension not installed "
+    "(install with: pip install scikit-dimension)",
 )
 
 
@@ -43,7 +43,9 @@ class TestNativeVsSkdim:
                 )
 
     def test_compare_on_swiss_roll(self, swiss):
-        results = compare_estimators(swiss, true_dim=2, estimator_names=["TwoNN", "MLE"])
+        results = compare_estimators(
+            swiss, true_dim=2, estimator_names=["TwoNN", "MLE"]
+        )
         for name, entry in results.items():
             native = entry.get("native")
             if native is not None:

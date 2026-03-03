@@ -18,11 +18,10 @@ Algorithm
 """
 
 import numpy as np
-from typing import Optional
 from scipy.optimize import minimize_scalar
 
-from .base import BaseEstimator, BaseBackend
 from ..utils.logging import get_logger
+from .base import BaseBackend, BaseEstimator
 
 logger = get_logger(__name__)
 
@@ -104,8 +103,11 @@ class MiND_ML(BaseEstimator):
         if result.success or np.isfinite(result.fun):
             return float(result.x)
 
-        logger.warning("MiND_ML: optimisation did not converge, returning MLE fallback")
-        # Fallback: moment estimator  E[rho^d] = 1/(k+1)  => d ≈ log(1/(k+1)) / mean(log(rho))
+        logger.warning(
+            "MiND_ML: optimisation did not converge, " "returning MLE fallback"
+        )
+        # Fallback: moment estimator
+        # E[rho^d] = 1/(k+1) => d ~ log(1/(k+1)) / mean(log(rho))
         mean_log_rho = np.mean(log_rho)
         if abs(mean_log_rho) < eps:
             return 1.0

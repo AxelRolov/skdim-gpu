@@ -8,8 +8,9 @@ backend.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING, Any
+
 import numpy as np
-from typing import Any, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ..backends.base import BaseBackend
@@ -29,11 +30,13 @@ class TorchCompat:
 
     def __init__(self):
         import torch
+
         self._torch = torch
 
     # --- array creation ---
     def array(self, data, dtype=None):
         import torch
+
         if isinstance(data, torch.Tensor):
             return data
         t = torch.as_tensor(data)
@@ -224,6 +227,7 @@ class TorchCompat:
     @property
     def pi(self):
         import math
+
         return math.pi
 
     @property
@@ -257,7 +261,7 @@ class TorchCompat:
     # --- misc ---
     def item(self, x):
         """Extract scalar value from array."""
-        if hasattr(x, 'item'):
+        if hasattr(x, "item"):
             return x.item()
         return float(x)
 
@@ -286,6 +290,7 @@ def get_xp(backend: BaseBackend) -> Any:
 
     if name == "cupy":
         import cupy
+
         return cupy
 
     if name == "torch":

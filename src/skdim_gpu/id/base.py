@@ -5,20 +5,20 @@ Estimators implement _estimate_dimension() which runs entirely on the active
 backend (numpy / cupy / torch).  No scikit-dimension dependency at runtime.
 """
 
-import numpy as np
 from abc import ABC, abstractmethod
-from typing import Union, Optional, Tuple, Literal
+from typing import Literal, Optional
 
-from ..backends import get_backend, BaseBackend
+import numpy as np
+
+from ..backends import BaseBackend, get_backend
+from ..utils.backend_math import get_xp
 from ..utils.logging import get_logger
+from ..utils.memory import MemoryMonitor, cleanup_memory
 from ..utils.validation import (
     validate_array,
-    validate_neighbors_distances,
     validate_device_backend,
     validate_positive_int,
 )
-from ..utils.memory import MemoryMonitor, cleanup_memory
-from ..utils.backend_math import get_xp
 
 logger = get_logger(__name__)
 
@@ -118,9 +118,7 @@ class BaseEstimator(ABC):
 
         try:
             with MemoryMonitor(f"{self._get_estimator_name()} fit"):
-                self.dimension_ = float(
-                    self._estimate_dimension(X_backend, backend)
-                )
+                self.dimension_ = float(self._estimate_dimension(X_backend, backend))
             self._is_fitted = True
 
             logger.info(
@@ -128,9 +126,7 @@ class BaseEstimator(ABC):
                 f"(dimension: {self.dimension_:.4f})"
             )
         except Exception:
-            logger.error(
-                f"Failed to fit {self._get_estimator_name()}", exc_info=True
-            )
+            logger.error(f"Failed to fit {self._get_estimator_name()}", exc_info=True)
             raise
         finally:
             cleanup_memory(backend.name)

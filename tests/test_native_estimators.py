@@ -8,11 +8,10 @@ Verifies that each estimator:
 """
 
 import pytest
-import numpy as np
 
-from skdim_gpu.id import TwoNN, MLE, MADA, MiND_ML, CorrInt, FisherS, DANCo, ESS, lPCA
-from skdim_gpu.datasets import hyperBall, hyperSphere, swissRoll
 from skdim_gpu.backends import list_available_backends
+from skdim_gpu.datasets import hyperBall, swissRoll
+from skdim_gpu.id import ESS, MADA, MLE, CorrInt, DANCo, FisherS, MiND_ML, TwoNN, lPCA
 
 
 @pytest.fixture
@@ -108,7 +107,9 @@ class TestFisherS:
         assert est.dimension_ > 0
 
     def test_no_sphere_projection(self, ball_3d):
-        est = FisherS(project_on_sphere=False, backend="numpy", random_state=42, n_repeat=5)
+        est = FisherS(
+            project_on_sphere=False, backend="numpy", random_state=42, n_repeat=5
+        )
         est.fit(ball_3d)
         assert est.dimension_ > 0
 
@@ -178,9 +179,9 @@ class TestAllEstimatorsRunOnAllBackends:
         ]
         for est in global_estimators:
             est.fit(small_data)
-            assert est.dimension_ is not None and est.dimension_ > 0, (
-                f"{est._get_estimator_name()} returned {est.dimension_}"
-            )
+            assert (
+                est.dimension_ is not None and est.dimension_ > 0
+            ), f"{est._get_estimator_name()} returned {est.dimension_}"
 
     def test_all_local(self, small_data):
         local_estimators = [
@@ -189,6 +190,6 @@ class TestAllEstimatorsRunOnAllBackends:
         ]
         for est in local_estimators:
             est.fit(small_data)
-            assert est.dimension_ is not None and est.dimension_ > 0, (
-                f"{est._get_estimator_name()} returned {est.dimension_}"
-            )
+            assert (
+                est.dimension_ is not None and est.dimension_ > 0
+            ), f"{est._get_estimator_name()} returned {est.dimension_}"

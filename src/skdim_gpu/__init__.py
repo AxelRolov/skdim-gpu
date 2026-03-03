@@ -8,10 +8,7 @@ Provides intrinsic dimension estimators that run entirely on GPU
 __version__ = "0.2.0"
 
 # Import main modules
-from . import backends
-from . import utils
-from . import id
-from . import datasets
+from . import backends, datasets, id, utils
 
 # Import key classes for convenience
 from .backends import get_backend, set_default_backend

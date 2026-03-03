@@ -22,11 +22,9 @@ Or for multiple k values (k1..k2), average the per-k estimates
 """
 
 import numpy as np
-from typing import Optional
 
-from .base import BaseEstimator, BaseLocalEstimator, BaseBackend
 from ..utils.logging import get_logger
-from ..utils.backend_math import get_xp
+from .base import BaseBackend, BaseEstimator
 
 logger = get_logger(__name__)
 
@@ -68,9 +66,7 @@ class MLE(BaseEstimator):
         k1 = min(self.k1, k2)
 
         # k-NN search for k2 neighbors
-        _indices, distances = backend.knn_search(
-            X_backend, k=k2, return_distances=True
-        )
+        _indices, distances = backend.knn_search(X_backend, k=k2, return_distances=True)
 
         # distances: (n, k2), already sorted ascending per row
         dist_np = backend.to_numpy(distances).astype(np.float64)
@@ -85,9 +81,10 @@ class MLE(BaseEstimator):
             # log(R_{i,k}) for each point
             log_Rk = log_dist[:, k - 1]  # (n,)
 
-            # sum_{j=1}^{k-1} log(R_{i,k} / R_{i,j}) = (k-1)*log(R_k) - sum_{j=0..k-2} log(R_{i,j+1})
+            # sum_{j=1}^{k-1} log(R_{i,k} / R_{i,j})
+            #   = (k-1)*log(R_k) - sum_{j=0..k-2} log(R_{i,j+1})
             # Note: distances are 0-indexed, so j-th NN distance is dist[:,j]
-            sum_log_ratios = (k - 1) * log_Rk - np.sum(log_dist[:, :k - 1], axis=1)
+            sum_log_ratios = (k - 1) * log_Rk - np.sum(log_dist[:, : k - 1], axis=1)
 
             # Avoid division by zero
             sum_log_ratios = np.maximum(sum_log_ratios, 1e-300)
