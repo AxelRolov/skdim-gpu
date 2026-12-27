@@ -29,18 +29,13 @@ def swiss():
 # The native implementations are meant to reproduce the reference, not merely
 # resemble it. This bound was 1.0 - a 100% relative difference - which is no
 # bound at all: an estimator returning double the right answer passed it. A ~45%
-# TwoNN error sat behind it undetected, and FisherS still does (below).
+# TwoNN error sat behind it undetected, and so did a FisherS that reported the
+# ambient dimension instead of the intrinsic one.
 TOLERANCE = 0.10
 
 # Estimators whose native implementation does not yet reproduce the reference.
 # An entry here records a known bug; it is not a waiver. Keep it shrinking.
-KNOWN_DIVERGENT = {
-    "FisherS": (
-        "native FisherS tracks the AMBIENT dimension rather than the intrinsic "
-        "one: on a d=5 ball it returns 10.000 in 10 ambient dims and 19.253 in "
-        "20, against the reference's 5.029 in both"
-    ),
-}
+KNOWN_DIVERGENT: dict[str, str] = {}
 
 
 class TestNativeVsSkdim:
@@ -74,23 +69,6 @@ class TestNativeVsSkdim:
         )
         assert not offenders, (
             "native implementations disagree with the reference: " + detail
-        )
-
-    @pytest.mark.xfail(strict=True, reason=KNOWN_DIVERGENT["FisherS"])
-    def test_fishers_matches_reference(self, ball_5d):
-        """Tracks the FisherS bug so it cannot go quiet again.
-
-        When FisherS is fixed this test starts passing, pytest reports XPASS as
-        a failure because of ``strict=True``, and whoever fixed it deletes this
-        marker and the KNOWN_DIVERGENT entry.
-        """
-        results = compare_estimators(ball_5d, true_dim=5, estimator_names=["FisherS"])
-        entry = results["FisherS"]
-        native, skdim_val = entry["native"], entry["skdim"]
-        rel_diff = abs(native - skdim_val) / max(abs(skdim_val), 1)
-        assert rel_diff < TOLERANCE, (
-            f"FisherS: native={native:.3f}, skdim={skdim_val:.3f}, "
-            f"rel_diff={rel_diff:.2%}"
         )
 
     def test_compare_on_swiss_roll(self, swiss):

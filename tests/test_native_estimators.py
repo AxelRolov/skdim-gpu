@@ -102,14 +102,12 @@ class TestCorrInt:
 
 class TestFisherS:
     def test_basic(self, ball_5d):
-        est = FisherS(backend="numpy", random_state=42, n_repeat=5)
+        est = FisherS(backend="numpy")
         est.fit(ball_5d)
         assert est.dimension_ > 0
 
     def test_no_sphere_projection(self, ball_3d):
-        est = FisherS(
-            project_on_sphere=False, backend="numpy", random_state=42, n_repeat=5
-        )
+        est = FisherS(project_on_sphere=False, backend="numpy")
         est.fit(ball_3d)
         assert est.dimension_ > 0
 
@@ -174,7 +172,7 @@ class TestAllEstimatorsRunOnAllBackends:
             MADA(),
             MiND_ML(k=5),
             CorrInt(k1=5, k2=10),
-            FisherS(n_repeat=3, random_state=42),
+            FisherS(),
             DANCo(k=5, D=10),
         ]
         for est in global_estimators:
