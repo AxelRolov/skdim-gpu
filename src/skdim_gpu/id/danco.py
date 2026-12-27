@@ -27,6 +27,12 @@ from .base import BaseBackend, BaseEstimator
 
 logger = get_logger(__name__)
 
+# ``np.trapz`` was renamed to ``np.trapezoid`` in NumPy 2.0 and the old alias was
+# removed in NumPy 2.4.  This project declares ``numpy>=1.24``, a range that spans
+# the rename, so resolve the name once at import time rather than calling either
+# spelling directly.
+_trapezoid = getattr(np, "trapezoid", None) or np.trapz
+
 
 class DANCo(BaseEstimator):
     """GPU-accelerated DANCo intrinsic dimension estimator.
@@ -151,7 +157,7 @@ class DANCo(BaseEstimator):
         for i in range(n_bins):
             t = np.linspace(bins[i], bins[i + 1], n_quad)
             integrand = np.power(np.sin(t), d - 2)
-            pdf[i] = np.trapz(integrand, t)
+            pdf[i] = _trapezoid(integrand, t)
 
         total = np.sum(pdf)
         if total > 0:
@@ -185,7 +191,7 @@ class DANCo(BaseEstimator):
                 * np.power(r, d - 1)
                 * np.power(np.maximum(1.0 - rho_d, 1e-300), k - 2)
             )
-            pdf[i] = np.trapz(integrand, r)
+            pdf[i] = _trapezoid(integrand, r)
 
         total = np.sum(pdf)
         if total > 0:
