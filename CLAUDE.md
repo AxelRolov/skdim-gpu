@@ -64,7 +64,7 @@ Concrete estimators implement `_estimate_dimension()` using backend ops directly
 | `mada.py` | MADA | d_i = log(2) / log(Rk/R_{k/2}) |
 | `mind_ml.py` | MiND_ML | ML on rho=r1/r_{k+1}, bounded scalar optimisation |
 | `corrint.py` | CorrInt | Count pairs within distance thresholds, log-log regression |
-| `fishers.py` | FisherS | Fisher separability via sequential insertion |
+| `fishers.py` | FisherS | Fisher separability: PCA truncation + whitening, inseparability vs. margin alpha, Lambert W inversion |
 | `danco.py` | DANCo | Angle/norm concentration, KL divergence calibration |
 | `ess.py` | ESS | Simplex skewness in neighborhoods |
 | `lpca.py` | lPCA | Eigenvalue spectrum of local neighborhoods |
