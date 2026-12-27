@@ -90,12 +90,22 @@ class TwoNN(BaseEstimator):
         mu_np = mu_np[:n_keep]
         n = len(mu_np)
 
-        # 4. Empirical CDF:  F_i = i / n   (i = 1..n)
-        F = np.arange(1, n + 1, dtype=np.float64) / n
+        # 4. Empirical CDF:  F_i = i / n_samples   (i = 1..n_keep)
+        #    The denominator is the ORIGINAL sample count, not the number of
+        #    ratios left after the discard. F is the CDF of the whole sample;
+        #    the discarded ratios are the largest ones, so the retained range
+        #    tops out at F = 1 - discard_fraction, not at F = 1. Dividing by
+        #    n_keep instead pushes F to 1 at the end of the retained range,
+        #    which blows up -log(1 - F) there and inflates the fitted slope by
+        #    ~45% at the default discard_fraction=0.1.
+        F = np.arange(1, n + 1, dtype=np.float64) / n_samples
 
         # 5. Linear regression:  y = d * x  where
         #    x = log(mu),  y = -log(1 - F)
-        #    We exclude the last point where F = 1 (log(0) undefined).
+        #    We exclude any point where F = 1 (log(0) undefined). That only
+        #    happens at discard_fraction=0, where the reference implementation
+        #    raises instead; dropping the point keeps this estimator usable
+        #    across the whole range of discard_fraction.
         mask = F < 1.0
         x = np.log(mu_np[mask])
         y = -np.log(1.0 - F[mask])

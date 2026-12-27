@@ -110,12 +110,20 @@ class TestEstimatorAccuracy:
         return datasets
 
     def test_twonn_accuracy(self, synthetic_datasets):
-        """TwoNN should estimate within 50% relative error on clean data."""
+        """TwoNN should estimate within 20% relative error on clean data.
+
+        This was 50%, which is wide enough to pass an estimator that is wrong by
+        half. A ~45% empirical-CDF normalisation error lived behind that bound
+        until it was found from outside the project. Measured error on these
+        fixtures is 6.7% (d=3) and 5.6% (d=5), so 20% still leaves room for
+        TwoNN's genuine finite-sample underestimate without waving through a
+        systematic defect.
+        """
         for ds in synthetic_datasets:
             est = TwoNN(backend="numpy", device="cpu")
             est.fit(ds["data"])
             rel_err = abs(est.dimension_ - ds["true_dim"]) / ds["true_dim"]
-            assert rel_err < 0.5, (
+            assert rel_err < 0.2, (
                 f"TwoNN on {ds['name']}: rel_err={rel_err:.2%}, "
                 f"est={est.dimension_:.2f}, true={ds['true_dim']}"
             )
